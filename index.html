@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Ordering System</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root { --ink: #0b1230; --accent: #f2a900; --tomato: #d63a2b; }
+  body { font-family: 'Nunito', system-ui, sans-serif; color: var(--ink); background: #14264f; min-height: 100vh; }
+  h1, h2, h3, h4, h5, .brand { font-family: 'Caveat Brush', cursive; letter-spacing: .3px; }
+  .view-title { font-size: 2.3rem; margin-bottom: .2rem; }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+
+  .topbar { background: rgba(11, 18, 48, .95); border-bottom: 3px solid var(--accent); }
+  .brand { color: #fff; font-size: 1.9rem; }
+  .nav-btn { color: #fff; border: 2px solid transparent; border-radius: 999px; font-weight: 800; }
+  .nav-btn:hover { color: #fff; border-color: var(--accent); }
+  .nav-btn.active { background: var(--accent); color: var(--ink); }
+
+  .panel { background: rgba(255, 253, 247, .92); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); }
+  .dish { border: 2px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); background: #fff; }
+  .dish .card-title { color: var(--tomato); }
+  .btn-accent { background: var(--accent); border: 2px solid var(--ink); color: var(--ink); font-weight: 800; }
+  .btn-accent:hover { background: #ffc233; color: var(--ink); }
+  .btn-ink { background: var(--ink); border: 2px solid var(--ink); color: #fff; font-weight: 700; }
+  .btn-ink:hover { background: #26336b; color: #fff; }
+  .form-control { border: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- Hand-drawn food illustration (inline SVG with a wobble filter so the lines look sketched by hand) -->
+<svg id="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7"/>
+    </filter>
+    <pattern id="cloth" width="90" height="90" patternUnits="userSpaceOnUse">
+      <rect width="90" height="90" fill="#14264f"/>
+      <path d="M0 45H90M45 0V90" stroke="#1d3770" stroke-width="20" opacity=".6"/>
+    </pattern>
+    <g id="leaf"><path d="M0 0C14-24 42-24 56 0C42 24 14 24 0 0Z" fill="#3f9142"/><path d="M4 0H50" stroke-width="2"/></g>
+    <g id="pep"><circle r="24" fill="#b3261e"/><circle cx="-8" cy="-6" r="4" fill="#e0675c" stroke="none"/><circle cx="9" cy="8" r="3.5" fill="#e0675c" stroke="none"/></g>
+    <g id="tomato"><circle r="42" fill="#d63a2b"/><circle cx="-14" cy="-14" r="7" fill="#f08a7e" stroke="none"/><path d="M-16 -38L0 -24L16 -38L10 -28L24 -24L6 -18Z" fill="#3f9142"/></g>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#cloth)"/>
+
+  <g filter="url(#wobble)" stroke="#0b1230" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Pizza -->
+    <g transform="translate(330 250)">
+      <circle r="178" fill="#e3ad5c"/>
+      <circle r="150" fill="#d63a2b" stroke-width="3"/>
+      <circle r="138" fill="#f6d36b" stroke="none"/>
+      <path d="M0-150V150M-130-75L130 75M-130 75L130-75" stroke-width="3"/>
+      <use href="#pep" x="-70" y="-75"/><use href="#pep" x="55" y="-85"/><use href="#pep" x="95" y="10"/>
+      <use href="#pep" x="-95" y="30"/><use href="#pep" x="-10" y="85"/><use href="#pep" x="10" y="-15"/>
+      <use href="#leaf" transform="translate(-30 -40) rotate(-30)"/><use href="#leaf" transform="translate(40 50) rotate(40)"/>
+      <use href="#leaf" transform="translate(-85 -10) rotate(110)"/>
+    </g>
+
+    <!-- Ramen bowl with chopsticks -->
+    <g transform="translate(1250 260)">
+      <circle r="172" fill="#f4efe6"/>
+      <circle r="146" fill="#2f6f9f"/>
+      <circle r="124" fill="#e0953f"/>
+      <g fill="none" stroke="#f6e08a" stroke-width="9">
+        <path d="M-95-30C-60-75-35 15 0-30S60 15 95-30"/><path d="M-100 15C-65-30-35 60 0 15S65 60 100 15"/>
+        <path d="M-85 62C-55 20-30 100 5 62S60 100 85 62"/>
+      </g>
+      <ellipse cx="48" cy="-48" rx="40" ry="30" fill="#fff8e7"/><circle cx="48" cy="-48" r="14" fill="#f2a900" stroke-width="2"/>
+      <circle cx="-58" cy="-58" r="21" fill="#fff"/><path d="M-66-58a8 8 0 1 1 8 8" fill="none" stroke="#e0675c" stroke-width="4"/>
+      <rect x="-20" y="45" width="42" height="56" fill="#17331f" transform="rotate(-20 0 70)"/>
+      <g fill="#6cc24a" stroke-width="2"><circle cx="-20" cy="-5" r="6"/><circle cx="30" cy="20" r="6"/><circle cx="-60" cy="40" r="6"/><circle cx="72" cy="-5" r="6"/><circle cx="8" cy="-70" r="6"/></g>
+      <path d="M-200-150L170 130M-160-175L200 105" stroke="#c8935a" stroke-width="9"/>
+    </g>
+
+    <!-- Samosas with mint chutney -->
+    <g transform="translate(300 720)">
+      <circle r="150" fill="#f4efe6"/>
+      <circle r="124" fill="none" stroke-width="2" stroke-dasharray="6 9"/>
+      <path d="M0-62L60 42H-60Z" fill="#d99a45" transform="translate(-48 -22) rotate(-18)"/>
+      <path d="M0-62L60 42H-60Z" fill="#d99a45" transform="translate(42 -12) rotate(20)"/>
+      <path d="M0-62L60 42H-60Z" fill="#d99a45" transform="translate(0 50) rotate(180)"/>
+      <g fill="#a96a22" stroke="none"><circle cx="-50" cy="-10" r="4"/><circle cx="-38" cy="-30" r="3"/><circle cx="45" cy="0" r="4"/><circle cx="35" cy="-22" r="3"/><circle cx="-8" cy="45" r="4"/><circle cx="8" cy="62" r="3"/></g>
+      <g transform="translate(150 80)"><circle r="46" fill="#f4efe6"/><circle r="33" fill="#4aa14a"/><circle cx="-9" cy="-9" r="6" fill="#86d377" stroke="none"/></g>
+    </g>
+
+    <!-- Biryani pot -->
+    <g transform="translate(1260 730)">
+      <circle r="158" fill="#b0652a"/>
+      <circle r="130" fill="#8a4a1d"/>
+      <circle r="114" fill="#f3d9a0"/>
+      <g fill="#fff7dc" stroke="none"><ellipse cx="-60" cy="-40" rx="9" ry="3.5" transform="rotate(30 -60 -40)"/><ellipse cx="-20" cy="-70" rx="9" ry="3.5"/><ellipse cx="50" cy="-55" rx="9" ry="3.5" transform="rotate(-40 50 -55)"/><ellipse cx="80" cy="10" rx="9" ry="3.5" transform="rotate(60 80 10)"/><ellipse cx="-80" cy="20" rx="9" ry="3.5" transform="rotate(-20 -80 20)"/><ellipse cx="10" cy="70" rx="9" ry="3.5" transform="rotate(15 10 70)"/></g>
+      <g fill="#f2a900" stroke="none"><ellipse cx="-30" cy="-20" rx="26" ry="6" transform="rotate(-25 -30 -20)"/><ellipse cx="45" cy="30" rx="24" ry="6" transform="rotate(35 45 30)"/><ellipse cx="-55" cy="55" rx="22" ry="5" transform="rotate(10 -55 55)"/></g>
+      <rect x="-45" y="-35" width="62" height="38" rx="17" fill="#9a4f26" transform="rotate(20)"/>
+      <rect x="10" y="25" width="58" height="36" rx="16" fill="#9a4f26" transform="rotate(-15 40 40)"/>
+      <use href="#leaf" transform="translate(-85 -45) rotate(-60) scale(.7)"/><use href="#leaf" transform="translate(35 -95) rotate(40) scale(.7)"/>
+      <path d="M60 80A44 44 0 0 1 148 80Z" fill="#f5d94a" transform="rotate(-10 100 80)"/>
+    </g>
+
+    <!-- Scattered ingredients -->
+    <use href="#tomato" x="720" y="110"/><use href="#tomato" x="800" y="165"/>
+    <g transform="translate(985 100)"><circle r="52" fill="#f5d94a"/><circle r="40" fill="#fff6b0" stroke-width="2"/><path d="M0-40V40M-35-20L35 20M-35 20L35-20" stroke-width="2"/></g>
+    <path d="M640 560C690 505 790 520 840 600C795 575 730 570 690 610Z" fill="#d63a2b"/><path d="M640 560L618 540" stroke="#3f9142" stroke-width="7"/>
+    <path d="M880 470C930 420 1020 440 1060 520C1015 495 955 495 915 530Z" fill="#e8472f"/><path d="M880 470L860 448" stroke="#3f9142" stroke-width="7"/>
+    <g transform="translate(700 800) rotate(-20)" fill="#e9e6df">
+      <ellipse cx="0" cy="-30" rx="28" ry="42"/><path d="M0 12V120" stroke="#e9e6df" stroke-width="10"/>
+      <path d="M110 -70V-10M130 -70V-10M150 -70V-10M110 -10Q130 15 150 -10M130 10V120" fill="none" stroke="#e9e6df" stroke-width="7"/>
+    </g>
+    <g fill="#f2a900" stroke-width="2"><circle cx="560" cy="430" r="7"/><circle cx="1010" cy="330" r="6"/><circle cx="590" cy="640" r="6"/><circle cx="1050" cy="650" r="7"/><circle cx="520" cy="60" r="6"/><circle cx="1120" cy="840" r="6"/></g>
+    <use href="#leaf" transform="translate(560 330) rotate(-20)"/><use href="#leaf" transform="translate(980 590) rotate(160)"/><use href="#leaf" transform="translate(560 860) rotate(-150)"/>
+  </g>
+  <rect width="1600" height="900" fill="#0b1230" opacity=".12"/>
+</svg>
+
+<nav class="topbar px-3 py-2 d-flex flex-wrap align-items-center gap-2">
+  <span class="brand me-auto">Food Ordering System</span>
+  <div id="navLinks" class="d-none d-flex flex-wrap gap-1 align-items-center">
+    <button class="btn btn-sm nav-btn" data-view="restaurants">Restaurants</button>
+    <button class="btn btn-sm nav-btn" data-view="search">Search food</button>
+    <button class="btn btn-sm nav-btn" data-view="cart">Cart <span id="badge" class="badge bg-warning text-dark">0</span></button>
+    <button class="btn btn-sm nav-btn" data-view="bill">Bill and place order</button>
+    <button class="btn btn-sm nav-btn" data-view="cancel">Cancel order</button>
+    <button class="btn btn-sm nav-btn" data-view="history">Order history</button>
+    <span id="hello" class="text-white mx-2 small"></span>
+    <button class="btn btn-sm btn-light" onclick="logout()">Log out</button>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div id="msg"></div>
+
+  <!-- 1. User registration (and login) -->
+  <section id="auth" class="d-none"><div class="row g-4">
+    <div class="col-md-6"><div class="panel p-4">
+      <h2 class="view-title">Create an account</h2>
+      <p class="text-muted">New here? Register with your name, email and a password.</p>
+      <form id="registerForm">
+        <input class="form-control mb-2" name="name" placeholder="Full name" required>
+        <input class="form-control mb-2" name="email" type="email" placeholder="Email" required>
+        <input class="form-control mb-3" name="password" type="password" placeholder="Password (at least 6 characters)" minlength="6" required>
+        <button class="btn btn-accent w-100">Register</button>
+      </form>
+    </div></div>
+    <div class="col-md-6"><div class="panel p-4">
+      <h2 class="view-title">Log in</h2>
+      <p class="text-muted">Already registered? Log in to start ordering.</p>
+      <form id="loginForm">
+        <input class="form-control mb-2" name="email" type="email" placeholder="Email" required>
+        <input class="form-control mb-3" name="password" type="password" placeholder="Password" required>
+        <button class="btn btn-ink w-100">Log in</button>
+      </form>
+    </div></div>
+  </div></section>
+
+  <!-- 2. Restaurant and menu listing -->
+  <section id="restaurants" class="panel p-4 d-none">
+    <h2 class="view-title">Restaurants</h2>
+    <p class="text-muted">Pick a restaurant to see its menu.</p>
+    <div id="restList" class="row g-3 mb-4"></div>
+    <h3 id="restMenuTitle"></h3>
+    <div id="restMenu" class="row g-3"></div>
+  </section>
+
+  <!-- 3. Search food -->
+  <section id="search" class="panel p-4 d-none">
+    <h2 class="view-title">Search food</h2>
+    <p class="text-muted">Search by dish, category or restaurant, for example pizza, starter or Dragon Wok.</p>
+    <input id="searchBox" class="form-control mb-2" placeholder="What are you craving?">
+    <p id="resultCount" class="small text-muted"></p>
+    <div id="results" class="row g-3"></div>
+  </section>
+
+  <!-- 4. Add to cart -->
+  <section id="cart" class="panel p-4 d-none">
+    <h2 class="view-title">Your cart</h2>
+    <div id="cartBody"></div>
+  </section>
+
+  <!-- 5. Calculate bill + place order -->
+  <section id="bill" class="panel p-4 d-none">
+    <h2 class="view-title">Bill and place order</h2>
+    <div id="billBody"></div>
+  </section>
+
+  <!-- 6. Cancel order -->
+  <section id="cancel" class="panel p-4 d-none">
+    <h2 class="view-title">Cancel an order</h2>
+    <p class="text-muted">Orders that are still active can be cancelled here.</p>
+    <div id="cancelBody"></div>
+  </section>
+
+  <!-- 7. Order history -->
+  <section id="history" class="panel p-4 d-none">
+    <h2 class="view-title">Order history</h2>
+    <div id="historyBody"></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '₹' + Number(n).toFixed(2);
+const VIEWS = ['auth', 'restaurants', 'search', 'cart', 'bill', 'cancel', 'history'];
+let token = localStorage.getItem('token'), userName = localStorage.getItem('name');
+
+// One helper for every API call: sends the login token, throws on errors.
+async function api(path, data) {
+  const opts = { headers: { 'X-Token': token || '' } };
+  if (data) { opts.method = 'POST'; opts.body = new URLSearchParams(data); }
+  const res = await fetch('/api/' + path, opts);
+  const json = await res.json();
+  if (!res.ok) {
+    if (res.status === 401 && token) logout();
+    throw new Error(json.error || 'Something went wrong');
+  }
+  return json;
+}
+function flash(text, type = 'success') {
+  $('msg').innerHTML = `<div class="alert alert-${type} alert-dismissible fade show border border-dark border-2">${esc(text)}<button class="btn-close" data-bs-dismiss="alert"></button></div>`;
+  setTimeout(() => $('msg').innerHTML = '', 4000);
+}
+window.addEventListener('unhandledrejection', e => flash(e.reason.message, 'danger'));
+
+// ---- Navigation: one screen per feature ----
+const loaders = { restaurants: loadRestaurants, search: runSearch, cart: loadCart, bill: loadBill, cancel: loadCancel, history: loadHistory };
+function show(view) {
+  VIEWS.forEach(v => $(v).classList.toggle('d-none', v !== view));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  if (loaders[view]) loaders[view]();
+}
+$('navLinks').onclick = e => { const b = e.target.closest('.nav-btn'); if (b) show(b.dataset.view); };
+function refreshUI() {
+  $('navLinks').classList.toggle('d-none', !token);
+  $('hello').textContent = token ? 'Hi, ' + userName : '';
+  show(token ? 'restaurants' : 'auth');
+}
+function logout() { token = null; localStorage.clear(); refreshUI(); }
+
+// ---- 1. Registration and login ----
+$('registerForm').onsubmit = async e => {
+  e.preventDefault();
+  await api('register', Object.fromEntries(new FormData(e.target)));
+  e.target.reset();
+  flash('Account created. You can log in now.');
+};
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const r = await api('login', Object.fromEntries(new FormData(e.target)));
+  token = r.token; userName = r.name;
+  localStorage.setItem('token', token);
+  localStorage.setItem('name', userName);
+  e.target.reset();
+  refreshUI();
+};
+
+// ---- 2. Restaurants and their menus ----
+const dishCard = i => `
+  <div class="col-md-4"><div class="card dish h-100"><div class="card-body d-flex flex-column">
+    <h5 class="card-title">${esc(i.name)}</h5>
+    <p class="text-muted mb-3">${esc(i.restaurant)}, ${esc(i.category)}</p>
+    <div class="mt-auto d-flex justify-content-between align-items-center">
+      <strong>${money(i.price)}</strong>
+      <button class="btn btn-accent btn-sm" onclick="addToCart(${i.id})">Add to cart</button>
+    </div>
+  </div></div></div>`;
+
+async function loadRestaurants() {
+  const rests = await api('restaurants');
+  syncBadge();
+  $('restMenuTitle').textContent = '';
+  $('restMenu').innerHTML = '';
+  $('restList').innerHTML = rests.map(r => `
+    <div class="col-md-4"><div class="card dish h-100"><div class="card-body">
+      <h5 class="card-title">${esc(r.name)}</h5>
+      <p class="mb-0">${esc(r.cuisine)}</p>
+      <p class="text-muted small">${esc(r.address)}</p>
+      <button class="btn btn-ink btn-sm" data-id="${r.id}" data-name="${esc(r.name)}">View menu</button>
+    </div></div></div>`).join('');
+}
+$('restList').onclick = async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const items = await api('menu?restaurantId=' + b.dataset.id);
+  $('restMenuTitle').textContent = 'Menu at ' + b.dataset.name;
+  $('restMenu').innerHTML = items.map(dishCard).join('');
+  $('restMenuTitle').scrollIntoView({ behavior: 'smooth' });
+};
+
+// ---- 3. Search food ----
+let timer;
+$('searchBox').oninput = () => { clearTimeout(timer); timer = setTimeout(runSearch, 250); };
+async function runSearch() {
+  const items = await api('menu?q=' + encodeURIComponent($('searchBox').value.trim()));
+  syncBadge();
+  $('resultCount').textContent = items.length + (items.length === 1 ? ' dish found' : ' dishes found');
+  $('results').innerHTML = items.length ? items.map(dishCard).join('')
+    : '<p class="text-muted">Nothing matches that search. Try a shorter word.</p>';
+}
+
+// ---- 4. Cart ----
+async function syncBadge() {
+  const c = await api('cart');
+  $('badge').textContent = c.items.reduce((sum, i) => sum + i.qty, 0);
+  return c;
+}
+async function addToCart(id) {
+  await api('cart/add', { itemId: id });
+  await syncBadge();
+  flash('Added to cart');
+}
+async function setQty(id, qty) {
+  await api('cart/set', { itemId: id, qty });
+  loadCart();
+}
+async function loadCart() {
+  const c = await syncBadge();
+  if (!c.items.length) {
+    $('cartBody').innerHTML = '<p class="text-muted">Your cart is empty. Add dishes from Restaurants or Search food.</p>';
+    return;
+  }
+  $('cartBody').innerHTML = `
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>Dish</th><th>Price</th><th>Quantity</th><th class="text-end">Amount</th><th></th></tr></thead>
+      <tbody>${c.items.map(i => `<tr>
+        <td>${esc(i.name)}</td><td>${money(i.price)}</td>
+        <td><div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-dark" onclick="setQty(${i.id}, ${i.qty - 1})">-</button>
+          <span class="btn btn-light disabled">${i.qty}</span>
+          <button class="btn btn-outline-dark" onclick="setQty(${i.id}, ${i.qty + 1})">+</button>
+        </div></td>
+        <td class="text-end">${money(i.lineTotal)}</td>
+        <td class="text-end"><button class="btn btn-sm btn-outline-danger" onclick="setQty(${i.id}, 0)">Remove</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+    <button class="btn btn-accent" onclick="show('bill')">Continue to bill</button>`;
+}
+
+// ---- 5. Bill and place order ----
+async function loadBill() {
+  const c = await syncBadge();
+  if (!c.items.length) {
+    $('billBody').innerHTML = '<p class="text-muted">There is nothing to bill yet. Add dishes to your cart first.</p>';
+    return;
+  }
+  const row = (label, value, cls = '') => `<div class="d-flex justify-content-between ${cls}"><span>${label}</span><span>${money(value)}</span></div>`;
+  $('billBody').innerHTML = `<div style="max-width:440px">
+    ${c.items.map(i => row(`${esc(i.name)} x ${i.qty}`, i.lineTotal)).join('')}
+    <hr>
+    ${row('Subtotal', c.subtotal)}${row('GST (5%)', c.tax)}${row('Delivery fee', c.delivery)}
+    <hr>
+    ${row('Total to pay', c.total, 'fs-4 fw-bold')}
+    <button class="btn btn-accent w-100 mt-3" onclick="placeOrder()">Place order</button>
+  </div>`;
+}
+async function placeOrder() {
+  const r = await api('order/place', {});
+  flash(`Order #${r.orderId} placed. Total ${money(r.total)}`);
+  show('history');
+}
+
+// ---- Orders (shared by Cancel order and Order history) ----
+async function fetchOrders() {
+  const rows = await api('orders');
+  const orders = new Map();   // the API returns one row per ordered item; group them by order
+  rows.forEach(r => {
+    if (!orders.has(r.orderId)) orders.set(r.orderId, { ...r, items: [] });
+    orders.get(r.orderId).items.push(r);
+  });
+  return [...orders.values()];
+}
+const orderCard = (o, withCancel) => `
+  <div class="card dish mb-3">
+    <div class="card-header d-flex justify-content-between">
+      <span>Order #${o.orderId}, ${esc(o.placedAt.slice(0, 16))}</span>
+      <span class="badge ${o.status === 'PLACED' ? 'bg-success' : 'bg-secondary'}">${esc(o.status)}</span>
+    </div>
+    <ul class="list-group list-group-flush">${o.items.map(i => `
+      <li class="list-group-item d-flex justify-content-between"><span>${esc(i.item)} x ${i.qty}</span><span>${money(i.price * i.qty)}</span></li>`).join('')}
+    </ul>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <strong>Paid (with tax and delivery): ${money(o.total)}</strong>
+      ${withCancel ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelOrder(${o.orderId})">Cancel order</button>` : ''}
+    </div>
+  </div>`;
+
+// ---- 6. Cancel order ----
+async function loadCancel() {
+  syncBadge();
+  const active = (await fetchOrders()).filter(o => o.status === 'PLACED');
+  $('cancelBody').innerHTML = active.length ? active.map(o => orderCard(o, true)).join('')
+    : '<p class="text-muted">You have no active orders to cancel.</p>';
+}
+async function cancelOrder(id) {
+  if (!confirm('Cancel order #' + id + '?')) return;
+  await api('order/cancel', { orderId: id });
+  flash(`Order #${id} cancelled`);
+  loadCancel();
+}
+
+// ---- 7. Order history ----
+async function loadHistory() {
+  syncBadge();
+  const all = await fetchOrders();
+  $('historyBody').innerHTML = all.length ? all.map(o => orderCard(o, false)).join('')
+    : '<p class="text-muted">You have not placed any orders yet.</p>';
+}
+
+refreshUI();
+</script>
+</body>
+</html>
